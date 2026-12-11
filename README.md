@@ -21,6 +21,7 @@ Some work in this repository may be prepared with AI assistance. The repository 
 - [Valid Anagram — Python](challenges/python/valid_anagram.py)
 - [Top K Frequent Elements — Python (Medium)](challenges/python/top_k_frequent_elements.md)
 - [Number of Islands — Python (Medium)](challenges/python/number-of-islands/README.md)
+- [Daily Temperatures — Python (Medium)](challenges/python/daily-temperatures/README.md)
 - [Merge Intervals — Java (Medium)](challenges/java/merge-intervals/README.md)
 - [LRU Cache — Java (Medium)](challenges/java/lru-cache/README.md)
 - [Longest Substring Without Repeating Characters — TypeScript (Medium)](challenges/typescript/longest-substring-without-repeating-characters/README.md)
