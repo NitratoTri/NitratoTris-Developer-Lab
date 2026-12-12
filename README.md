@@ -30,6 +30,7 @@ Some work in this repository may be prepared with AI assistance. The repository 
 - [SupportDesk API — Java / Spring Boot](projects/java/supportdesk-api/README.md)
 - [SupportDesk Dashboard — Angular](projects/angular/supportdesk-dashboard/README.md)
 - [Inventory Operations Database — PostgreSQL / SQL](projects/sql/inventory-operations-db/README.md)
+- [Task API — Node.js REST API](projects/node/task-api/README.md)
 
 ## License
 
