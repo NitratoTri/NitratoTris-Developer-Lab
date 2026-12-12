@@ -1,0 +1,24 @@
+name: Task API
+
+on:
+  push:
+    paths:
+      - "projects/node/task-api/**"
+      - ".github/workflows/task-api.yml"
+  pull_request:
+    paths:
+      - "projects/node/task-api/**"
+      - ".github/workflows/task-api.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/node/task-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
