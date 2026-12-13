@@ -23,6 +23,7 @@ Some work in this repository may be prepared with AI assistance. The repository 
 - [Number of Islands — Python (Medium)](challenges/python/number-of-islands/README.md)
 - [Daily Temperatures — Python (Medium)](challenges/python/daily-temperatures/README.md)
 - [Merge Intervals — Java (Medium)](challenges/java/merge-intervals/README.md)
+- [Product of Array Except Self — Java (Medium)](challenges/java/product-except-self/README.md)
 - [LRU Cache — Java (Medium)](challenges/java/lru-cache/README.md)
 - [Longest Substring Without Repeating Characters — TypeScript (Medium)](challenges/typescript/longest-substring-without-repeating-characters/README.md)
 - [LogLens — Python CLI project](projects/python/loglens/README.md)
