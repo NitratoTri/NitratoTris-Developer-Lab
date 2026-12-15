@@ -29,6 +29,7 @@ Some work in this repository may be prepared with AI assistance. The repository 
 - [LogLens — Python CLI project](projects/python/loglens/README.md)
 - [CSV Contract Audit — Python data-quality CLI](projects/python/csv-contract-audit/README.md)
 - [SupportDesk API — Java / Spring Boot](projects/java/supportdesk-api/README.md)
+- [Fixed Window Rate Limiter — Java concurrency library](projects/java/rate-limiter/README.md)
 - [SupportDesk Dashboard — Angular](projects/angular/supportdesk-dashboard/README.md)
 - [Inventory Operations Database — PostgreSQL / SQL](projects/sql/inventory-operations-db/README.md)
 - [Task API — Node.js REST API](projects/node/task-api/README.md)
