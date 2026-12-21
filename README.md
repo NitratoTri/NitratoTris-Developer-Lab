@@ -21,6 +21,7 @@ Some work in this repository may be prepared with AI assistance. The repository 
 - [Valid Anagram — Python](challenges/python/valid_anagram.py)
 - [Top K Frequent Elements — Python (Medium)](challenges/python/top_k_frequent_elements.md)
 - [Number of Islands — Python (Medium)](challenges/python/number-of-islands/README.md)
+- [Rotting Oranges — Python (Medium)](challenges/python/rotting-oranges/README.md)
 - [Daily Temperatures — Python (Medium)](challenges/python/daily-temperatures/README.md)
 - [Merge Intervals — Java (Medium)](challenges/java/merge-intervals/README.md)
 - [Product of Array Except Self — Java (Medium)](challenges/java/product-except-self/README.md)
