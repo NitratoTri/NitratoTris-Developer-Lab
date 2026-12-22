@@ -6,6 +6,7 @@ Angular frontend for the [SupportDesk API](../../java/supportdesk-api/README.md)
 
 - Standalone Angular component architecture and typed API models.
 - Reactive form with client-side validation aligned with the API contract.
+- Trims leading and trailing whitespace from ticket title, description, and requester email before submission while preserving internal formatting.
 - Ticket listing with server-side status/priority filters and pagination.
 - Status updates and deletion with confirmation.
 - Loading, empty, success, and error states.
@@ -44,7 +45,7 @@ npm run test:helpers
 npm run build
 ```
 
-The helper test suite uses Node's built-in test runner and checks status/priority labels and date formatting. The Angular production build validates component templates and dependency integration.
+The helper test suite uses Node's built-in test runner and checks status/priority labels, date formatting, and ticket-request normalization. The Angular production build validates component templates and dependency integration.
 
 ## API contract
 
