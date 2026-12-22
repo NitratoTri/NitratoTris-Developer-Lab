@@ -5,6 +5,9 @@ import {
   priorityLabel,
   statusLabel
 } from '../.tmp/helpers/shared/ticket-format.js';
+import {
+  normalizeCreateTicketRequest
+} from '../.tmp/helpers/shared/ticket-normalization.js';
 
 test('maps every ticket status to a Spanish label', () => {
   assert.equal(statusLabel('OPEN'), 'Abierta');
@@ -27,4 +30,33 @@ test('formats a valid ISO date using the Spanish locale', () => {
 
 test('returns a fallback for an invalid date', () => {
   assert.equal(formatDate('not-a-date'), 'Fecha no disponible');
+});
+
+test('trims surrounding whitespace from ticket fields without changing priority', () => {
+  assert.deepEqual(
+    normalizeCreateTicketRequest({
+      title: '  No puedo iniciar sesión  ',
+      description: '  El formulario devuelve un error.  ',
+      requesterEmail: '  Pablo@example.com  ',
+      priority: 'HIGH'
+    }),
+    {
+      title: 'No puedo iniciar sesión',
+      description: 'El formulario devuelve un error.',
+      requesterEmail: 'Pablo@example.com',
+      priority: 'HIGH'
+    }
+  );
+});
+
+test('preserves internal whitespace when normalizing a ticket', () => {
+  assert.equal(
+    normalizeCreateTicketRequest({
+      title: 'Error   al guardar',
+      description: 'Primera línea\n  segunda línea',
+      requesterEmail: 'pablo@example.com',
+      priority: 'LOW'
+    }).description,
+    'Primera línea\n  segunda línea'
+  );
 });
