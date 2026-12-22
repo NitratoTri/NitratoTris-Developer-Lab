@@ -14,6 +14,7 @@ import {
   TicketStatus
 } from './ticket.models';
 import { formatDate, priorityLabel, statusLabel } from './shared/ticket-format';
+import { normalizeCreateTicketRequest } from './shared/ticket-normalization';
 
 @Component({
   selector: 'app-root',
@@ -115,7 +116,9 @@ export class AppComponent {
       return;
     }
 
-    const request: CreateTicketRequest = this.form.getRawValue();
+    const request = normalizeCreateTicketRequest(
+      this.form.getRawValue() as CreateTicketRequest
+    );
     this.saving.set(true);
     this.api.create(request).subscribe({
       next: () => {
