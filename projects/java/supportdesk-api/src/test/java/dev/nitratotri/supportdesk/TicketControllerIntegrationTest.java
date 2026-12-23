@@ -122,6 +122,37 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.message").value("size must be between 1 and 100"));
     }
 
+    @Test
+    void rejectsNegativePageNumber() throws Exception {
+        mockMvc.perform(get("/api/tickets").param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("page must be zero or greater"))
+                .andExpect(jsonPath("$.path").value("/api/tickets"));
+    }
+
+    @Test
+    void rejectsUnknownStatusFilter() throws Exception {
+        mockMvc.perform(get("/api/tickets").param("status", "WAITING"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("A path or query parameter has an invalid value"))
+                .andExpect(jsonPath("$.path").value("/api/tickets"));
+    }
+
+    @Test
+    void rejectsUnknownStatusInPatchBody() throws Exception {
+        Ticket ticket = repository.save(ticket("Cannot access account", TicketPriority.HIGH));
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"WAITING\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message")
+                        .value("Request body contains invalid JSON or enum values"))
+                .andExpect(jsonPath("$.path")
+                        .value("/api/tickets/" + ticket.getId() + "/status"));
+    }
+
     private Ticket ticket(String title, TicketPriority priority) {
         return new Ticket(
                 title,
