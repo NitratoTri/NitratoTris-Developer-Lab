@@ -26,14 +26,16 @@ def minutes_to_rot(grid: list[list[int]]) -> int:
         raise ValueError("grid cells must be 0, 1 or 2")
 
     rows = len(grid)
+    # Keep traversal state separate: callers may reuse the original grid.
+    working_grid = [row.copy() for row in grid]
     queue: deque[tuple[int, int, int]] = deque()
     fresh = 0
 
     for row in range(rows):
         for column in range(columns):
-            if grid[row][column] == 2:
+            if working_grid[row][column] == 2:
                 queue.append((row, column, 0))
-            elif grid[row][column] == 1:
+            elif working_grid[row][column] == 1:
                 fresh += 1
 
     if fresh == 0:
@@ -53,10 +55,10 @@ def minutes_to_rot(grid: list[list[int]]) -> int:
             if (
                 0 <= next_row < rows
                 and 0 <= next_column < columns
-                and grid[next_row][next_column] == 1
+                and working_grid[next_row][next_column] == 1
             ):
                 # Mark when enqueuing so the same orange is never queued twice.
-                grid[next_row][next_column] = 2
+                working_grid[next_row][next_column] = 2
                 fresh -= 1
                 queue.append((next_row, next_column, minute + 1))
 
