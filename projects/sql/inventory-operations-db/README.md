@@ -105,7 +105,7 @@ The Compose file uses a deliberately simple local development username and passw
 
 ## Verification
 
-The SQL assertions are provided in `tests/stock_movement_tests.sql`. They check receipt and dispatch updates, insufficient-stock rollback, duplicate references, and invalid quantities. The GitHub Actions workflow runs the schema, seed, and assertions against PostgreSQL 16.
+The SQL assertions are provided in `tests/stock_movement_tests.sql`. They check receipt and dispatch updates, insufficient-stock rollback (including dispatches for product/location pairs with no opening inventory), duplicate references, and invalid quantities. The GitHub Actions workflow runs the schema, seed, and assertions against PostgreSQL 16.
 
 A test result should only be described as passing after the SQL has actually been executed. The initial contribution has not been reported as locally executed unless a PostgreSQL runtime is available.
 
