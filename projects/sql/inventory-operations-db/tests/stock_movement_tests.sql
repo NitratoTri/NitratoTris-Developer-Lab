@@ -10,6 +10,8 @@ DECLARE
     v_before_quantity INTEGER;
     v_after_quantity INTEGER;
     v_movement_count BIGINT;
+    v_unstocked_product_id BIGINT;
+    v_store_warehouse_id BIGINT;
 BEGIN
     SELECT product_id INTO STRICT v_product_id
     FROM products
@@ -90,6 +92,55 @@ BEGIN
     IF (SELECT COUNT(*) FROM stock_movements
         WHERE reference = 'TEST-OVERDRAW-001') <> v_movement_count THEN
         RAISE EXCEPTION 'Rejected dispatch left a movement ledger row';
+    END IF;
+
+    -- A dispatch must not create a ledger entry for a product/location
+    -- pair that has never received stock.
+    SELECT product_id INTO STRICT v_unstocked_product_id
+    FROM products
+    WHERE sku = 'SKU-USBHUB';
+
+    SELECT warehouse_id INTO STRICT v_store_warehouse_id
+    FROM warehouses
+    WHERE code = 'WH-STORE';
+
+    IF EXISTS (
+        SELECT 1 FROM inventory
+        WHERE product_id = v_unstocked_product_id
+          AND warehouse_id = v_store_warehouse_id
+    ) THEN
+        RAISE EXCEPTION 'Expected the USB hub to have no opening store stock';
+    END IF;
+
+    BEGIN
+        INSERT INTO stock_movements (
+            product_id, warehouse_id, movement_type, quantity, reference
+        )
+        VALUES (
+            v_unstocked_product_id, v_store_warehouse_id,
+            'OUT', 1, 'TEST-UNINITIALIZED-OUT'
+        );
+
+        RAISE EXCEPTION 'Expected missing-inventory rejection'
+            USING ERRCODE = 'P0002';
+    EXCEPTION
+        WHEN SQLSTATE 'P0001' THEN
+            NULL;
+    END;
+
+    IF EXISTS (
+        SELECT 1 FROM stock_movements
+        WHERE reference = 'TEST-UNINITIALIZED-OUT'
+    ) THEN
+        RAISE EXCEPTION 'Rejected dispatch left a movement ledger row';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM inventory
+        WHERE product_id = v_unstocked_product_id
+          AND warehouse_id = v_store_warehouse_id
+    ) THEN
+        RAISE EXCEPTION 'Rejected dispatch created an inventory row';
     END IF;
 
     -- A movement reference cannot be used twice.
