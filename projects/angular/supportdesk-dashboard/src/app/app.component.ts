@@ -111,6 +111,16 @@ export class AppComponent {
 
   createTicket(): void {
     this.notice.set(null);
+
+    // Normalize before validation so surrounding email whitespace does not
+    // cause Validators.email to reject an otherwise valid address.
+    const rawValues = this.form.getRawValue();
+    this.form.patchValue({
+      title: rawValues.title.trim(),
+      description: rawValues.description.trim(),
+      requesterEmail: rawValues.requesterEmail.trim()
+    });
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
