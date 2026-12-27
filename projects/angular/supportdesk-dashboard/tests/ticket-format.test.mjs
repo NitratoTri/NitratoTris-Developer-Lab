@@ -60,3 +60,38 @@ test('preserves internal whitespace when normalizing a ticket', () => {
     'Primera línea\n  segunda línea'
   );
 });
+
+test('normalization does not mutate the original ticket request', () => {
+  const request = {
+    title: '  Login issue  ',
+    description: '  Cannot access the account.  ',
+    requesterEmail: '  user@example.com  ',
+    priority: 'MEDIUM'
+  };
+  const original = structuredClone(request);
+
+  normalizeCreateTicketRequest(request);
+
+  assert.deepEqual(request, original);
+});
+
+test('normalization is idempotent and turns whitespace-only fields into empty strings', () => {
+  const request = {
+    title: '   ',
+    description: '\\t\\n',
+    requesterEmail: ' user@example.com ',
+    priority: 'URGENT'
+  };
+
+  const once = normalizeCreateTicketRequest(request);
+  const twice = normalizeCreateTicketRequest(once);
+
+  assert.deepEqual(once, {
+    title: '',
+    description: '',
+    requesterEmail: 'user@example.com',
+    priority: 'URGENT'
+  });
+  assert.deepEqual(twice, once);
+});
+
