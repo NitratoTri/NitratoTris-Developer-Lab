@@ -76,7 +76,7 @@ Errors have a consistent structure containing `timestamp`, `status`, `error`, `m
 mvn verify
 ```
 
-Integration tests use MockMvc and an isolated in-memory H2 database. The CI workflow runs the Maven verification with Java 21.
+Integration tests use MockMvc and an isolated in-memory H2 database. A focused `@DataJpaTest` suite also checks combined optional filters, unfiltered results, and page boundaries directly against the repository. The CI workflow runs the Maven verification with Java 21.
 
 ## Design notes and limitations
 
