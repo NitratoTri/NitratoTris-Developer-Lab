@@ -78,7 +78,7 @@ test('normalization does not mutate the original ticket request', () => {
 test('normalization is idempotent and turns whitespace-only fields into empty strings', () => {
   const request = {
     title: '   ',
-    description: '\\t\\n',
+    description: '\t\n',
     requesterEmail: ' user@example.com ',
     priority: 'URGENT'
   };
