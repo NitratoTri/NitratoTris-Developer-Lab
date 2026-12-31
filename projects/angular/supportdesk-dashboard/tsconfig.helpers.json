@@ -12,6 +12,7 @@
   "include": [
     "src/app/shared/ticket-format.ts",
     "src/app/shared/ticket-normalization.ts",
+    "src/app/shared/latest-request.ts",
     "src/app/ticket.models.ts"
   ]
 }
