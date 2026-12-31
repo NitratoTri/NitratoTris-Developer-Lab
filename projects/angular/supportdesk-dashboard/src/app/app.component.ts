@@ -60,11 +60,11 @@ export class AppComponent {
   readonly form = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\\S/), Validators.maxLength(120)]
+      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(120)]
     }),
     description: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\\S/), Validators.maxLength(2000)]
+      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)]
     }),
     requesterEmail: new FormControl('', {
       nonNullable: true,
