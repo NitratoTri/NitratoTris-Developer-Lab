@@ -1,20 +1,24 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import {
   FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
+import { EMPTY, Subject, catchError, finalize, tap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TicketApiService } from './ticket-api.service';
 import {
   CreateTicketRequest,
   Ticket,
   TicketPriority,
+  TicketQuery,
   TicketStatus
 } from './ticket.models';
 import { formatDate, priorityLabel, statusLabel } from './shared/ticket-format';
 import { normalizeCreateTicketRequest } from './shared/ticket-normalization';
+import { latestRequest } from './shared/latest-request';
 
 @Component({
   selector: 'app-root',
@@ -25,7 +29,9 @@ import { normalizeCreateTicketRequest } from './shared/ticket-normalization';
 })
 export class AppComponent {
   private readonly api = inject(TicketApiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly pageSize = 10;
+  private readonly ticketQueries = new Subject<TicketQuery>();
 
   readonly tickets = signal<Ticket[]>([]);
   readonly loading = signal(false);
@@ -54,11 +60,11 @@ export class AppComponent {
   readonly form = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(120)]
+      validators: [Validators.required, Validators.pattern(/\\S/), Validators.maxLength(120)]
     }),
     description: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)]
+      validators: [Validators.required, Validators.pattern(/\\S/), Validators.maxLength(2000)]
     }),
     requesterEmail: new FormControl('', {
       nonNullable: true,
@@ -68,32 +74,36 @@ export class AppComponent {
   });
 
   constructor() {
+    latestRequest(this.ticketQueries, (query) => {
+      this.loading.set(true);
+      this.error.set(null);
+
+      return this.api.list(query).pipe(
+        tap((result) => {
+          this.tickets.set(result.content);
+          this.totalElements.set(result.totalElements);
+          this.totalPages.set(result.totalPages);
+        }),
+        catchError(() => {
+          this.error.set('No se han podido cargar las incidencias. Comprueba que la API está iniciada.');
+          return EMPTY;
+        }),
+        finalize(() => this.loading.set(false))
+      );
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+
     this.loadTickets();
   }
 
   loadTickets(): void {
-    this.loading.set(true);
-    this.error.set(null);
-
     const status = this.statusFilter();
     const priority = this.priorityFilter();
 
-    this.api.list({
+    this.ticketQueries.next({
       page: this.page(),
       size: this.pageSize,
       ...(status ? { status: status as TicketStatus } : {}),
       ...(priority ? { priority: priority as TicketPriority } : {})
-    }).subscribe({
-      next: (result) => {
-        this.tickets.set(result.content);
-        this.totalElements.set(result.totalElements);
-        this.totalPages.set(result.totalPages);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('No se han podido cargar las incidencias. Comprueba que la API está iniciada.');
-        this.loading.set(false);
-      }
     });
   }
 
