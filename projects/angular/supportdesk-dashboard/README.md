@@ -45,7 +45,7 @@ npm run test:helpers
 npm run build
 ```
 
-The helper test suite uses Node's built-in test runner and checks status/priority labels, date formatting, and ticket-request normalization. The Angular production build validates component templates and dependency integration.
+The helper test suite uses Node's built-in test runner and checks status/priority labels, date formatting, ticket-request normalization, and latest-only request behavior (including unsubscribing an older in-flight request when a newer query arrives). The Angular production build validates component templates and dependency integration.
 
 ## API contract
 
