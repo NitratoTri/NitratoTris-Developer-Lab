@@ -45,8 +45,12 @@ public class TicketService {
         return repository.search(status, priority, pageable).map(TicketResponse::from);
     }
 
-    public TicketResponse changeStatus(Long id, TicketStatus status) {
+    public TicketResponse changeStatus(Long id, TicketStatus status, Long expectedVersion) {
         Ticket ticket = findTicket(id);
+        if (!ticket.getVersion().equals(expectedVersion)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ticket was modified by another request; reload it before retrying");
+        }
         ticket.changeStatus(status);
         return TicketResponse.from(repository.save(ticket));
     }
