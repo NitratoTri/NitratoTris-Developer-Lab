@@ -5,6 +5,7 @@ A small customer-support REST API built with Java 21, Spring Boot, Spring Data J
 ## Features
 
 - Create, retrieve, filter, paginate, update status, and delete tickets.
+- Detect stale ticket updates with optimistic version checks and HTTP 409 conflicts.
 - Validate incoming request bodies and return consistent JSON errors.
 - Filter by status and priority; newest tickets appear first.
 - Use PostgreSQL locally through Docker Compose and H2 for integration tests.
@@ -62,13 +63,17 @@ curl "http://localhost:8080/api/tickets?status=OPEN&priority=HIGH&page=0&size=20
 
 ### Change status
 
+Include the `version` returned by the latest ticket response as `expectedVersion`:
+
 ```bash
 curl -X PATCH http://localhost:8080/api/tickets/1/status \
   -H "Content-Type: application/json" \
-  -d '{"status":"IN_PROGRESS"}'
+  -d '{"status":"IN_PROGRESS","expectedVersion":0}'
 ```
 
-Errors have a consistent structure containing `timestamp`, `status`, `error`, `message`, and `path`. Invalid input returns HTTP 400 and missing tickets return HTTP 404.
+Each successful update increments the entity version. If the supplied version is stale, the API returns HTTP 409 and leaves the ticket unchanged. A concurrent write that passes the initial comparison is also protected by JPA `@Version` at flush/commit time.
+
+Errors have a consistent structure containing `timestamp`, `status`, `error`, `message`, and `path`. Invalid input returns HTTP 400, missing tickets return HTTP 404, and stale concurrent updates return HTTP 409.
 
 ## Tests
 
