@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import java.time.Instant;
 
 @RestControllerAdvice
@@ -44,6 +45,13 @@ public class GlobalExceptionHandler {
                 ? status.getReasonPhrase()
                 : exception.getReason();
         return error(status, message, request);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleOptimisticLock(
+            ObjectOptimisticLockingFailureException exception, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT,
+                "Ticket was modified concurrently; reload it before retrying", request);
     }
 
     private ResponseEntity<ApiError> error(
