@@ -64,6 +64,7 @@ public class Ticket {
 
     public void changeStatus(TicketStatus status) { this.status = status; }
     public Long getId() { return id; }
+    public Long getVersion() { return version; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public String getRequesterEmail() { return requesterEmail; }
