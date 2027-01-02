@@ -12,6 +12,7 @@ public record TicketResponse(
         String requesterEmail,
         TicketPriority priority,
         TicketStatus status,
+        Long version,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -19,7 +20,7 @@ public record TicketResponse(
         return new TicketResponse(
                 ticket.getId(), ticket.getTitle(), ticket.getDescription(),
                 ticket.getRequesterEmail(), ticket.getPriority(), ticket.getStatus(),
-                ticket.getCreatedAt(), ticket.getUpdatedAt()
+                ticket.getVersion(), ticket.getCreatedAt(), ticket.getUpdatedAt()
         );
     }
 }
