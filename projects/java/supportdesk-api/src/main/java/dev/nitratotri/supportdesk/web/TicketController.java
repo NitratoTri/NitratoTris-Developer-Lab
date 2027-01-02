@@ -64,7 +64,7 @@ public class TicketController {
     public TicketResponse changeStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateTicketStatusRequest request) {
-        return service.changeStatus(id, request.status());
+        return service.changeStatus(id, request.status(), request.expectedVersion());
     }
 
     @DeleteMapping("/{id}")
