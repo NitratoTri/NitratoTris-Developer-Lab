@@ -50,6 +50,7 @@ class TicketControllerIntegrationTest {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.priority").value("HIGH"))
+                .andExpect(jsonPath("$.version").value(0))
                 .andExpect(jsonPath("$.createdAt").exists());
     }
 
@@ -91,9 +92,27 @@ class TicketControllerIntegrationTest {
 
         mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"IN_PROGRESS\"}"))
+                        .content("{\"status\":\"IN_PROGRESS\",\"expectedVersion\":0}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
+    @Test
+    void rejectsStaleTicketVersionWithConflict() throws Exception {
+        Ticket ticket = repository.save(ticket("Concurrent update", TicketPriority.HIGH));
+
+        mockMvc.perform(patch("/api/tickets/{id}/status", ticket.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"IN_PROGRESS\",\"expectedVersion\":99}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.path")
+                        .value("/api/tickets/" + ticket.getId() + "/status"));
+
+        mockMvc.perform(get("/api/tickets/{id}", ticket.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("OPEN"))
+                .andExpect(jsonPath("$.version").value(0));
     }
 
     @Test
